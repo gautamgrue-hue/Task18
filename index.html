@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Code Generator - RGBA/HEX/HSL</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .color-indicator {
+            width: 4px;
+            height: 24px;
+            border-radius: 2px;
+        }
+
+        /* PREVIEW SECTION */
+        .preview-box {
+            width: 100%;
+            height: 350px;
+            border-radius: 12px;
+            border: 4px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .preview-text {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            z-index: 1;
+        }
+
+        .preview-text h3 {
+            font-size: 2rem;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .preview-text p {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        /* COLOR VALUES DISPLAY */
+        .color-values {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .value-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+        }
+
+        .value-box label {
+            display: block;
+            font-size: 0.75rem;
+            color: #6c757d;
+            font-weight: 600;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .value-box .value {
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+            word-break: break-all;
+        }
+
+        .value-box button {
+            width: 100%;
+            padding: 8px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: background 0.3s ease;
+        }
+
+        .value-box button:hover {
+            background: #5568d3;
+        }
+
+        .value-box button.copied {
+            background: #28a745;
+        }
+
+        /* SLIDER CONTROLS */
+        .slider-group {
+            margin-bottom: 20px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .slider-label span {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .slider-label .value-display {
+            background: #f0f0f0;
+            padding: 4px 12px;
+            border-radius: 5px;
+            font-weight: bold;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            outline: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            border: 2px solid #667eea;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            border: 2px solid #667eea;
+        }
+
+        #redSlider {
+            background: linear-gradient(to right, #000 0%, #ff0000 100%);
+        }
+
+        #greenSlider {
+            background: linear-gradient(to right, #000 0%, #00ff00 100%);
+        }
+
+        #blueSlider {
+            background: linear-gradient(to right, #000 0%, #0000ff 100%);
+        }
+
+        #alphaSlider {
+            background: linear-gradient(to right, #ccc 0%, #333 100%);
+        }
+
+        #hueSlider {
+            background: linear-gradient(to right, 
+                red 0%, 
+                yellow 17%, 
+                lime 33%, 
+                cyan 50%, 
+                blue 67%, 
+                magenta 83%, 
+                red 100%);
+        }
+
+        #satSlider {
+            background: linear-gradient(to right, #808080 0%, #ff00ff 100%);
+        }
+
+        #lightSlider {
+            background: linear-gradient(to right, #000 0%, #808080 50%, #fff 100%);
+        }
+
+        /* HEX INPUT */
+        .hex-input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .hex-input-group input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: border-color 0.3s ease;
+        }
+
+        .hex-input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .color-swatch {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+        }
+
+        /* CSS CODE OUTPUT */
+        .css-output {
+            background: #1e1e1e;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .css-output pre {
+            color: #9cdcfe;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            margin: 0;
+        }
+
+        .css-output .property {
+            color: #9cdcfe;
+        }
+
+        .css-output .value {
+            color: #ce9178;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: background 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: #5568d3;
+        }
+
+        .copy-btn.copied {
+            background: #28a745;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .color-values {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .preview-box {
+                height: 250px;
+            }
+        }
+
+        /* INFO SECTION */
+        .info-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-top: 20px;
+        }
+
+        .info-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .info-section p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .info-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .info-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .info-card p {
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        @media (max-width: 768px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎨 Color Code Generator</h1>
+            <p>Generate and convert between RGBA, HEX, and HSL color formats</p>
+        </header>
+
+        <div class="main-grid">
+            <!-- LEFT SIDE - CONTROLS -->
+            <div>
+                <!-- RGBA CONTROLS -->
+                <div class="card">
+                    <h2>
+                        <span class="color-indicator" style="background: #e74c3c;"></span>
+                        RGBA Controls
+                    </h2>
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Red</span>
+                            <span class="value-display" id="redValue">46</span>
+                        </div>
+                        <input type="range" id="redSlider" min="0" max="255" value="46">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Green</span>
+                            <span class="value-display" id="greenValue">138</span>
+                        </div>
+                        <input type="range" id="greenSlider" min="0" max="255" value="138">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Blue</span>
+                            <span class="value-display" id="blueValue">138</span>
+                        </div>
+                        <input type="range" id="blueSlider" min="0" max="255" value="138">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Alpha</span>
+                            <span class="value-display" id="alphaValue">1.00</span>
+                        </div>
+                        <input type="range" id="alphaSlider" min="0" max="1" step="0.01" value="1">
+                    </div>
+                </div>
+
+                <!-- HEX INPUT -->
+                <div class="card" style="margin-top: 20px;">
+                    <h2>
+                        <span class="color-indicator" style="background: #3498db;"></span>
+                        HEX Input
+                    </h2>
+                    <div class="hex-input-group">
+                        <input type="text" id="hexInput" value="#2E8A8A" placeholder="#000000">
+                        <div class="color-swatch" id="hexSwatch"></div>
+                    </div>
+                </div>
+
+                <!-- HSL CONTROLS -->
+                <div class="card" style="margin-top: 20px;">
+                    <h2>
+                        <span class="color-indicator" style="background: #9b59b6;"></span>
+                        HSL Controls
+                    </h2>
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Hue</span>
+                            <span class="value-display" id="hueValue">180°</span>
+                        </div>
+                        <input type="range" id="hueSlider" min="0" max="360" value="180">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Saturation</span>
+                            <span class="value-display" id="satValue">50%</span>
+                        </div>
+                        <input type="range" id="satSlider" min="0" max="100" value="50">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Lightness</span>
+                            <span class="value-display" id="lightValue">36%</span>
+                        </div>
+                        <input type="range" id="lightSlider" min="0" max="100" value="36">
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT SIDE - PREVIEW & OUTPUT -->
+            <div>
+                <!-- PREVIEW -->
+                <div class="card">
+                    <h2>
+                        <span class="color-indicator" style="background: #2ecc71;"></span>
+                        Color Preview
+                    </h2>
+                    <div class="preview-box" id="previewBox">
+                        <div class="preview-text">
+                            <h3>Preview Area</h3>
+                            <p>Your selected color appears as the background</p>
+                        </div>
+                    </div>
+
+                    <!-- COLOR VALUES -->
+                    <div class="color-values">
+                        <div class="value-box">
+                            <label>RGBA</label>
+                            <div class="value" id="rgbaDisplay">rgba(46, 138, 138, 1)</div>
+                            <button onclick="copyToClipboard('rgba')">Copy</button>
+                        </div>
+                        <div class="value-box">
+                            <label>HEX</label>
+                            <div class="value" id="hexDisplay">#2E8A8A</div>
+                            <button onclick="copyToClipboard('hex')">Copy</button>
+                        </div>
+                        <div class="value-box">
+                            <label>HSL</label>
+                            <div class="value" id="hslDisplay">hsl(180, 50%, 36%)</div>
+                            <button onclick="copyToClipboard('hsl')">Copy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CSS CODE OUTPUT -->
+                <div class="card" style="margin-top: 20px;">
+                    <h2>
+                        <span class="color-indicator" style="background: #f39c12;"></span>
+                        CSS Code
+                    </h2>
+                    <div class="css-output">
+                        <button class="copy-btn" onclick="copyCSS('rgba-bg')">Copy</button>
+                        <pre><span class="property">background-color</span>: <span class="value" id="cssRgbaBg">rgba(46, 138, 138, 1)</span>;</pre>
+                    </div>
+                    <div class="css-output">
+                        <button class="copy-btn" onclick="copyCSS('rgba-color')">Copy</button>
+                        <pre><span class="property">color</span>: <span class="value" id="cssRgbaColor">rgba(46, 138, 138, 1)</span>;</pre>
+                    </div>
+                    <div class="css-output">
+                        <button class="copy-btn" onclick="copyCSS('hex-bg')">Copy</button>
+                        <pre><span class="property">background-color</span>: <span class="value" id="cssHexBg">#2E8A8A</span>;</pre>
+                    </div>
+                    <div class="css-output">
+                        <button class="copy-btn" onclick="copyCSS('hex-color')">Copy</button>
+                        <pre><span class="property">color</span>: <span class="value" id="cssHexColor">#2E8A8A</span>;</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- INFO SECTION -->
+        <div class="info-section">
+            <h2>About Color Code Generator</h2>
+            <p>
+                This color generator helps you visualize and create colors using multiple CSS color formats: RGBA, HEX, and HSL. 
+                It automatically generates the CSS code you need for both background-color and color properties, making it easy to 
+                apply the results to your projects. Simply adjust the sliders to explore different color and opacity combinations in real time.
+            </p>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>RGBA</h3>
+                    <p>Red, Green, Blue with Alpha transparency. Values from 0-255 for RGB and 0-1 for alpha channel.</p>
+                </div>
+                <div class="info-card">
+                    <h3>HEX</h3>
+                    <p>Hexadecimal color codes using 6 or 8 characters. The most common format for web colors.</p>
+                </div>
+                <div class="info-card">
+                    <h3>HSL</h3>
+                    <p>Hue (0-360°), Saturation (0-100%), Lightness (0-100%). More intuitive for color adjustments.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get all elements
+        const redSlider = document.getElementById('redSlider');
+        const greenSlider = document.getElementById('greenSlider');
+        const blueSlider = document.getElementById('blueSlider');
+        const alphaSlider = document.getElementById('alphaSlider');
+        const hueSlider = document.getElementById('hueSlider');
+        const satSlider = document.getElementById('satSlider');
+        const lightSlider = document.getElementById('lightSlider');
+        const hexInput = document.getElementById('hexInput');
+        const previewBox = document.getElementById('previewBox');
+
+        // Value displays
+        const redValue = document.getElementById('redValue');
+        const greenValue = document.getElementById('greenValue');
+        const blueValue = document.getElementById('blueValue');
+        const alphaValue = document.getElementById('alphaValue');
+        const hueValue = document.getElementById('hueValue');
+        const satValue = document.getElementById('satValue');
+        const lightValue = document.getElementById('lightValue');
+
+        // Color displays
+        const rgbaDisplay = document.getElementById('rgbaDisplay');
+        const hexDisplay = document.getElementById('hexDisplay');
+        const hslDisplay = document.getElementById('hslDisplay');
+        const hexSwatch = document.getElementById('hexSwatch');
+
+        // CSS code displays
+        const cssRgbaBg = document.getElementById('cssRgbaBg');
+        const cssRgbaColor = document.getElementById('cssRgbaColor');
+        const cssHexBg = document.getElementById('cssHexBg');
+        const cssHexColor = document.getElementById('cssHexColor');
+
+        let isUpdating = false;
+
+        // Convert RGBA to HEX
+        function rgbaToHex(r, g, b, a) {
+            const toHex = (n) => {
+                const hex = Math.round(n).toString(16).padStart(2, '0');
+                return hex.toUpperCase();
+            };
+            const hexColor = `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+            return a < 1 ? `${hexColor}${toHex(a * 255)}` : hexColor;
+        }
+
+        // Convert RGBA to HSL
+        function rgbaToHsl(r, g, b) {
+            r /= 255;
+            g /= 255;
+            b /= 255;
+            const max = Math.max(r, g, b);
+            const min = Math.min(r, g, b);
+            let h, s, l = (max + min) / 2;
+
+            if (max === min) {
+                h = s = 0;
+            } else {
+                const d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                switch (max) {
+                    case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+                    case g: h = ((b - r) / d + 2) / 6; break;
+                    case b: h = ((r - g) / d + 4) / 6; break;
+                }
+            }
+
+            return {
+                h: Math.round(h * 360),
+                s: Math.round(s * 100),
+                l: Math.round(l * 100)
+            };
+        }
+
+        // Convert HEX to RGBA
+        function hexToRgba(hex) {
+            hex = hex.replace('#', '');
+            if (hex.length === 3) {
+                hex = hex.split('').map(c => c + c).join('');
+            }
+            const r = parseInt(hex.substring(0, 2), 16);
+            const g = parseInt(hex.substring(2, 4), 16);
+            const b = parseInt(hex.substring(4, 6), 16);
+            const a = hex.length === 8 ? parseInt(hex.substring(6, 8), 16) / 255 : 1;
+            return { r, g, b, a };
+        }
+
+        // Convert HSL to RGBA
+        function hslToRgba(h, s, l, a = 1) {
+            h /= 360;
+            s /= 100;
+            l /= 100;
+
+            let r, g, b;
+            if (s === 0) {
+                r = g = b = l;
+            } else {
+                const hue2rgb = (p, q, t) => {
+                    if (t < 0) t += 1;
+                    if (t > 1) t -= 1;
+                    if (t < 1/6) return p + (q - p) * 6 * t;
+                    if (t < 1/2) return q;
+                    if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+                    return p;
+                };
+                const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+                const p = 2 * l - q;
+                r = hue2rgb(p, q, h + 1/3);
+                g = hue2rgb(p, q, h);
+                b = hue2rgb(p, q, h - 1/3);
+            }
+
+            return {
+                r: Math.round(r * 255),
+                g: Math.round(g * 255),
+                b: Math.round(b * 255),
+                a
+            };
+        }
+
+        // Update all displays
+        function updateDisplay() {
+            const r = parseInt(redSlider.value);
+            const g = parseInt(greenSlider.value);
+            const b = parseInt(blueSlider.value);
+            const a = parseFloat(alphaSlider.value);
+
+            // Update value displays
+            redValue.textContent = r;
+            greenValue.textContent = g;
+            blueValue.textContent = b;
+            alphaValue.textContent = a.toFixed(2);
+
+            // Create color strings
+            const rgbaString = `rgba(${r}, ${g}, ${b}, ${a})`;
+            const hexString = rgbaToHex(r, g, b, a);
+            const hslData = rgbaToHsl(r, g, b);
+            const hslString = `hsl(${hslData.h}, ${hslData.s}%, ${hslData.l}%)`;
+
+            // Update displays
+            rgbaDisplay.textContent = rgbaString;
+            hexDisplay.textContent = hexString;
+            hslDisplay.textContent = hslString;
+
+            // Update preview
+            previewBox.style.backgroundColor = rgbaString;
+            hexSwatch.style.backgroundColor = rgbaString;
+
+            // Update CSS code
+            cssRgbaBg.textContent = rgbaString;
+            cssRgbaColor.textContent = rgbaString;
+            cssHexBg.textContent = hexString;
+            cssHexColor.textContent = hexString;
+
+            // Update HEX input
+            if (!isUpdating) {
+                hexInput.value = hexString;
+            }
+
+            // Update HSL sliders
+            if (!isUpdating) {
+                hueSlider.value = hslData.h;
+                satSlider.value = hslData.s;
+                lightSlider.value = hslData.l;
+                hueValue.textContent = hslData.h + '°';
+                satValue.textContent = hslData.s + '%';
+                lightValue.textContent = hslData.l + '%';
+            }
+        }
+
+        // RGBA slider events
+        redSlider.addEventListener('input', updateDisplay);
+        greenSlider.addEventListener('input', updateDisplay);
+        blueSlider.addEventListener('input', updateDisplay);
+        alphaSlider.addEventListener('input', updateDisplay);
+
+        // HEX input event
+        hexInput.addEventListener('input', function() {
+            const hex = this.value;
+            if (/^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/.test(hex)) {
+                isUpdating = true;
+                const rgba = hexToRgba(hex);
+                redSlider.value = rgba.r;
+                greenSlider.value = rgba.g;
+                blueSlider.value = rgba.b;
+                alphaSlider.value = rgba.a;
+                updateDisplay();
+                isUpdating = false;
+            }
+        });
+
+        // HSL slider events
+        function updateFromHSL() {
+            isUpdating = true;
+            const h = parseInt(hueSlider.value);
+            const s = parseInt(satSlider.value);
+            const l = parseInt(lightSlider.value);
+            const a = parseFloat(alphaSlider.value);
+
+            hueValue.textContent = h + '°';
+            satValue.textContent = s + '%';
+            lightValue.textContent = l + '%';
+
+            const rgba = hslToRgba(h, s, l, a);
+            redSlider.value = rgba.r;
+            greenSlider.value = rgba.g;
+            blueSlider.value = rgba.b;
+
+            updateDisplay();
+            isUpdating = false;
+        }
+
+        hueSlider.addEventListener('input', updateFromHSL);
+        satSlider.addEventListener('input', updateFromHSL);
+        lightSlider.addEventListener('input', updateFromHSL);
+
+        // Copy to clipboard function
+        function copyToClipboard(format) {
+            let text;
+            let button;
+
+            if (format === 'rgba') {
+                text = rgbaDisplay.textContent;
+                button = rgbaDisplay.nextElementSibling;
+            } else if (format === 'hex') {
+                text = hexDisplay.textContent;
+                button = hexDisplay.nextElementSibling;
+            } else if (format === 'hsl') {
+                text = hslDisplay.textContent;
+                button = hslDisplay.nextElementSibling;
+            }
+
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = button.textContent;
+                button.textContent = '✓ Copied!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        // Copy CSS code function
+        function copyCSS(type) {
+            let text;
+            let button = event.target;
+
+            if (type === 'rgba-bg') {
+                text = `background-color: ${cssRgbaBg.textContent};`;
+            } else if (type === 'rgba-color') {
+                text = `color: ${cssRgbaColor.textContent};`;
+            } else if (type === 'hex-bg') {
+                text = `background-color: ${cssHexBg.textContent};`;
+            } else if (type === 'hex-color') {
+                text = `color: ${cssHexColor.textContent};`;
+            }
+
+            navigator.clipboard.writeText(text).then(() => {
+                button.textContent = '✓ Copied!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.textContent = 'Copy';
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        // Initialize display
+        updateDisplay();
+    </script>
+</body>
+</html>
